@@ -199,8 +199,27 @@ section("failure case — no network, and nothing on the path needs one");
   ok("no fetch call in " + f, !/\bfetch\s*\(/.test(src));
   ok("no XHR/WebSocket/beacon in " + f, !/XMLHttpRequest|WebSocket|sendBeacon|EventSource/.test(src));
 });
-/* this project's own URLs only: the repo, its builds, and the sponsor page */
-ok("no external link on the page at all except the repo and builds", !/https?:\/\/(?!github\.com\/(drsamonline|sponsors\/drsamonline))/.test(page));
+/* this project's own URLs, its builds, and the sponsor block — and nothing else.
+   The sponsor block is inert anchors: it adds no request, so it does not make the
+   path need a network, which is what this section is about. It was added to the
+   page after this assertion was written, and the assertion went red on the page
+   rather than on the network. Any OTHER external host is still refused, so the
+   check keeps its teeth: a CDN, a font or an analytics script still fails here. */
+var ALLOWED_EXTERNAL = [
+  "github.com/drsamonline/",                 /* the repo, its builds, its releases */
+  "github.com/sponsors/drsamonline",         /* GitHub Sponsors */
+  "ko-fi.com/matneo",                        /* Ko-fi */
+  "paypal.me/drsohilmomin",                  /* PayPal */
+  "www.amazon.com/stores/author/B08ZT331LY"  /* the author's books */
+];
+var external = (page.match(/https?:\/\/[^"' <>)]+/g) || []).map(function (u) {
+  return u.replace(/^https?:\/\//, "").replace(/&amp;/g, "&");
+});
+var strays = external.filter(function (u) {
+  return !ALLOWED_EXTERNAL.some(function (a) { return u.indexOf(a) === 0; });
+});
+ok("no external link on the page at all except the repo, its builds and the sponsor block",
+   strays.length === 0, strays.join(", "));
 
 section("export — the printed card survives the app");
 var card = N.printableCard(plan, { when: "25/11/2026" });
