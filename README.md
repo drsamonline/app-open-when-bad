@@ -2,7 +2,7 @@
 
 <!-- visual:start -->
 <p align="center">
-  <img src="assets/readme/card.svg" alt="app-open-when-bad — One grounding step at a time, and the plan you wrote in a calm moment — one action away, offline." width="100%">
+  <img src="assets/readme/card.svg" alt="app-open-when-bad: One grounding step at a time, and the plan you wrote in a calm moment - one action away, offline." width="100%">
 </p>
 <!-- visual:end -->
 
